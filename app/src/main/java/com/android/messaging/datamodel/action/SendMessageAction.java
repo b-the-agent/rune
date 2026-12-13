@@ -26,6 +26,8 @@ import android.provider.Telephony.Mms;
 import android.provider.Telephony.Sms;
 
 import com.android.messaging.Factory;
+import com.android.messaging.agent.AgentAddressing;
+import com.android.messaging.agent.AgentBridge;
 import com.android.messaging.datamodel.BugleDatabaseOperations;
 import com.android.messaging.datamodel.DataModel;
 import com.android.messaging.datamodel.DatabaseHelper.MessageColumns;
@@ -201,9 +203,18 @@ public class SendMessageAction extends Action implements Parcelable {
         LogUtil.i(TAG, "SendMessageAction: Sending " + (isSms ? "SMS" : "MMS") + " message "
                 + messageId + " in conversation " + message.getConversationId());
 
-        int status;
+        // Default to manual retry: the Rune agent MMS hook below sets this explicitly
+        // without entering the send branches, and every other path overwrites it.
+        int status = MmsUtils.MMS_REQUEST_MANUAL_RETRY;
         int rawStatus = MessageData.RAW_TELEPHONY_STATUS_UNDEFINED;
         int resultCode = MessageData.UNKNOWN_RESULT_CODE;
+        // Rune agent seam: these two hooks (SMS below, MMS in the else branch) are the
+        // only places Rune touches the send path. The agent thread (+9990000000, see
+        // AgentAddressing) must never touch the radio: SMS to it goes out over the
+        // relay WebSocket instead, and MMS to it is refused rather than attempted,
+        // because both would hit the carrier network with a fake number. Everything
+        // after this dispatch (including processMessageSentFastFailed) is unchanged,
+        // so the normal sent/failed marking keeps working for agent messages too.
         if (isSms) {
             Assert.notNull(messageUri);
             final String recipient = actionParameters.getString(KEY_RECIPIENT);
@@ -211,13 +222,37 @@ public class SendMessageAction extends Action implements Parcelable {
             final String smsServiceCenter = actionParameters.getString(KEY_SMS_SERVICE_CENTER);
             final boolean deliveryReportRequired = MmsUtils.isDeliveryReportRequired(subId);
 
-            status = MmsUtils.sendSmsMessage(recipient, messageText, messageUri, subId,
-                    smsServiceCenter, deliveryReportRequired);
+            if (AgentAddressing.matches(recipient)) {
+                final boolean handedToRelay = AgentBridge.sendOutbound(recipient,
+                        messageText, messageId);
+                status = handedToRelay ? MmsUtils.MMS_REQUEST_SUCCEEDED
+                        : MmsUtils.MMS_REQUEST_MANUAL_RETRY;
+                LogUtil.i(TAG, "SendMessageAction: Rune agent message " + messageId
+                        + " handed to relay: " + handedToRelay);
+            } else {
+                status = MmsUtils.sendSmsMessage(recipient, messageText, messageUri, subId,
+                        smsServiceCenter, deliveryReportRequired);
+            }
         } else {
             final Context context = Factory.get().getApplicationContext();
             final ArrayList<String> recipients =
                     actionParameters.getStringArrayList(KEY_RECIPIENTS);
-            if (messageUri == null) {
+            // Rune agent seam (MMS): never attempt an MMS send to the agent address.
+            // Such a message cannot be relayed as MMS, so mark it for manual retry
+            // below; processMessageSentFastFailed then shows it as failed in the UI
+            // instead of leaving it hanging in a sending state.
+            boolean toAgent = false;
+            for (final String recipient : recipients) {
+                if (AgentAddressing.matches(recipient)) {
+                    toAgent = true;
+                    break;
+                }
+            }
+            if (toAgent) {
+                LogUtil.w(TAG, "SendMessageAction: refusing MMS send to Rune agent "
+                        + "address for message " + messageId + "; marking manual retry");
+                status = MmsUtils.MMS_REQUEST_MANUAL_RETRY;
+            } else if (messageUri == null) {
                 final long timestamp = message.getReceivedTimeStamp();
 
                 // Inform sync that message has been added at local received timestamp
@@ -238,7 +273,7 @@ public class SendMessageAction extends Action implements Parcelable {
                     }
                  }
             }
-            if (messageUri != null) {
+            if (!toAgent && messageUri != null) {
                 // Actually send the MMS
                 final Bundle extras = new Bundle();
                 extras.putString(EXTRA_MESSAGE_ID, messageId);
@@ -254,7 +289,7 @@ public class SendMessageAction extends Action implements Parcelable {
                 status = result.status;
                 rawStatus = result.rawStatus;
                 resultCode = result.resultCode;
-            } else {
+            } else if (!toAgent) {
                 status = MmsUtils.MMS_REQUEST_MANUAL_RETRY;
             }
         }

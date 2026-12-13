@@ -28,6 +28,7 @@ import androidx.appcompat.mms.CarrierConfigValuesLoader;
 import androidx.appcompat.mms.MmsManager;
 import android.telephony.CarrierConfigManager;
 
+import com.android.messaging.agent.AgentService;
 import com.android.messaging.datamodel.DataModel;
 import com.android.messaging.receiver.SmsReceiver;
 import com.android.messaging.sms.ApnDatabase;
@@ -121,6 +122,10 @@ public class BugleApplication extends Application implements UncaughtExceptionHa
         if (OsUtil.isAtLeastM()) {
             registerCarrierConfigChangeReceiver(context);
         }
+
+        // Rune agent seam: keep the relay socket service running while enabled.
+        // No-ops when disabled; also restarted after boot by AgentBootReceiver.
+        AgentService.start(context);
 
         Trace.endSection();
     }

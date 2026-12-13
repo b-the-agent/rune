@@ -17,6 +17,7 @@
 package com.android.messaging.datamodel.data;
 
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.Color;
@@ -31,6 +32,8 @@ import androidx.collection.ArrayMap;
 import com.android.ex.chips.RecipientEntry;
 import com.android.messaging.Factory;
 import com.android.messaging.R;
+import com.android.messaging.agent.AgentAddressing;
+import com.android.messaging.agent.AgentConfig;
 import com.android.messaging.datamodel.DatabaseHelper;
 import com.android.messaging.datamodel.DatabaseHelper.ParticipantColumns;
 import com.android.messaging.datamodel.DatabaseWrapper;
@@ -351,6 +354,17 @@ public class ParticipantData implements Parcelable {
     }
 
     public String getDisplayName(final boolean preferFullName) {
+        // Rune agent seam: the agent contact (+9990000000) has no real contact entry,
+        // so show the configured agent name ("b" by default) instead of falling back
+        // to the formatted number / unknown-sender placeholder.
+        if (AgentAddressing.matches(mSendDestination)
+                || AgentAddressing.matches(mNormalizedDestination)
+                || AgentAddressing.matches(mDisplayDestination)) {
+            final Factory factory = Factory.get();
+            final Context context = factory == null ? null : factory.getApplicationContext();
+            return AgentConfig.getAgentName(context);
+        }
+
         if (preferFullName) {
             // Prefer full name over first name
             if (!TextUtils.isEmpty(mFullName)) {

@@ -429,6 +429,8 @@
 
     <!-- Title for the preferences/settings activity -->
     <string name="settings_activity_title">Settings</string>
+    <!-- Title for the Rune agent settings activity -->
+    <string name="agent_settings_title">Agent (b)</string>
     <!-- Title for the archived conversations activity -->
     <string name="archived_activity_title">Archived</string>
     <!-- Action title: Close -->

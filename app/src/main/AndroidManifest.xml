@@ -48,6 +48,9 @@
     <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Rune agent seam: foreground service keeping the relay socket alive -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!--  Optional features -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -56,8 +59,11 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
 
+    <!-- Rune agent seam: the default relay is a LAN ws:// URL, and cleartext is
+         denied by default at targetSdk 35, so it must be permitted explicitly. -->
     <application
         android:name="com.android.messaging.BugleApplication"
+        android:usesCleartextTraffic="true"
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
@@ -195,6 +201,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.NOTIFICATION_PREFERENCES" />
             </intent-filter>
+        </activity>
+
+        <!-- Rune agent settings (reached from General settings) -->
+        <activity
+            android:name=".agent.AgentSettingsActivity"
+            android:label="@string/agent_settings_title"
+            android:theme="@style/BugleTheme.SettingsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="user"
+            android:exported="false"
+            android:parentActivityName="com.android.messaging.ui.appsettings.ApplicationSettingsActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.android.messaging.ui.appsettings.ApplicationSettingsActivity" />
         </activity>
 
         <!-- Handles sharing intent -->
@@ -528,6 +548,20 @@
         </activity>
 
         <service android:name="androidx.appcompat.mms.MmsService"/>
+
+        <!-- Rune agent seam: relay socket service + boot restart -->
+        <service
+            android:name=".agent.AgentService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <receiver
+            android:name=".agent.AgentBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

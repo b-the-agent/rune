@@ -36,6 +36,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 import com.android.messaging.R;
+import com.android.messaging.agent.AgentSettingsActivity;
 import com.android.messaging.ui.BugleActionBarActivity;
 import com.android.messaging.ui.LicenseActivity;
 import com.android.messaging.ui.UIIntents;
@@ -130,6 +131,12 @@ public class ApplicationSettingsActivity extends BugleActionBarActivity {
                 final Preference debugCategory = findPreference(getString(
                         R.string.debug_pref_key));
                 getPreferenceScreen().removePreference(debugCategory);
+            }
+
+            // Rune agent seam: open the agent settings activity from General settings.
+            final Preference agentPreference = findPreference(getString(R.string.agent_pref_key));
+            if (agentPreference != null) {
+                agentPreference.setIntent(new Intent(getActivity(), AgentSettingsActivity.class));
             }
 
             final PreferenceScreen advancedScreen = (PreferenceScreen) findPreference(

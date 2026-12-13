@@ -66,6 +66,13 @@
         android:persistent="true"
         android:dependency="@string/notifications_enabled_pref_key" />
 
+    <!-- Rune agent seam: intent is wired to AgentSettingsActivity in
+         ApplicationSettingsFragment so it resolves by class inside this app -->
+    <PreferenceScreen
+        android:key="@string/agent_pref_key"
+        android:title="@string/agent_settings_title"
+        android:persistent="false" />
+
     <PreferenceScreen
             android:key="@string/advanced_pref_key"
             android:title="@string/advanced_settings" />

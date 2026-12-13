@@ -1,0 +1,55 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.android.messaging'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'dev.raygen.rune'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0-rune'
+        vectorDrawables.useSupportLibrary = true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation project(':libs:chips')
+    implementation project(':libs:photoviewer')
+    implementation project(':libs:colorpicker')
+    implementation project(':libs:vcard')
+    implementation project(':libs:common')
+    implementation project(':libs:rastermill')
+
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.collection:collection:1.4.5'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.fragment:fragment:1.8.5'
+    implementation 'androidx.legacy:legacy-support-core-utils:1.0.0'
+    implementation 'androidx.legacy:legacy-support-core-ui:1.0.0'
+    implementation 'androidx.legacy:legacy-support-v13:1.0.0'
+    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+    implementation 'androidx.media:media:1.7.0'
+    implementation 'androidx.palette:palette:1.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+    implementation 'com.google.guava:guava:33.3.1-android'
+    implementation 'com.googlecode.libphonenumber:libphonenumber:8.13.50'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}

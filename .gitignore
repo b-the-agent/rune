@@ -1,0 +1,16 @@
+# Android / Gradle
+.gradle/
+**/build/
+build/
+local.properties
+*.apk
+*.aab
+.idea/
+.cxx/
+captures/
+*.iml
+.externalNativeBuild/
+.externalNativeBuildCamera/
+# Node (relay/)
+node_modules/
+relay/node_modules/

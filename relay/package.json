@@ -1,0 +1,9 @@
+{
+  "name": "rune-relay",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Rune relay: websocket bridge between the Rune app and an agent brain",
+  "scripts": { "start": "node server.js", "brain": "node brain-example.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

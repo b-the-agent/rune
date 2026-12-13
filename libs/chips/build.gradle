@@ -1,0 +1,14 @@
+plugins { id 'com.android.library' }
+android {
+    namespace 'com.android.ex.chips'
+    compileSdk 35
+    defaultConfig { minSdk 26 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false }
+}
+dependencies {
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.collection:collection:1.4.5'
+    implementation 'androidx.legacy:legacy-support-core-utils:1.0.0'
+}

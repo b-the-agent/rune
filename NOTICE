@@ -1,0 +1,54 @@
+rune
+Copyright 2026 the Rune contributors
+
+This product includes software developed by the Android Open Source
+Project (https://source.android.com).
+
+## AOSP code
+
+Most of this repository is derived from the Android Open Source Project and is
+licensed under the Apache License, Version 2.0. Each file taken from AOSP keeps
+its original copyright header, unmodified.
+
+  app/                  platform/packages/apps/Messaging, at commit
+                        de315b762312dd1a5d2bbd16e62ef2bd123f61e5 (2025-02-26)
+                        (com.android.messaging)
+  libs/chips/           frameworks/opt/chips        (com.android.ex.chips)
+  libs/photoviewer/     frameworks/opt/photoviewer  (com.android.ex.photo)
+  libs/colorpicker/     frameworks/opt/colorpicker  (com.android.colorpicker)
+  libs/vcard/           frameworks/opt/vcard        (com.android.vcard)
+  libs/common/          frameworks/ex/common        (com.android.common.*)
+
+The Gradle build (settings.gradle, build.gradle, app/build.gradle, gradlew,
+gradle/) and the deletions of AOSP's Soong/Android.bp files are Rune work.
+
+## Not AOSP code
+
+The following directories were written for Rune, from scratch, against public
+APIs only. They are not derived from AOSP, from Google's Messages app, or from
+any decompiled or redistributed binary.
+
+  libs/rastermill/   A pure-Java replacement for AOSP's native (JNI) GIF/APNG
+                     frame decoder. It exposes the same small surface that
+                     AOSP's app code calls (FrameSequence,
+                     FrameSequenceDrawable) but implements it over
+                     android.graphics.ImageDecoder and AnimatedImageDrawable.
+  libs/shims/        com.android.internal.annotations.VisibleForTesting, a
+                     platform-internal annotation that is not part of the
+                     public SDK, provided so vendored AOSP library code can
+                     compile against a normal SDK.
+
+## No Google application code
+
+Nothing here comes from Google's Messages application, from a decompiled APK,
+from APKPure or any similar mirror, or from a redistributed proprietary
+package. Rune is an independent build of open AOSP sources with an added agent
+bridge.
+
+RCS is not implemented anywhere in this repository: AOSP's Messaging app does
+not contain any RCS code, so there is none to build.
+
+## Trademarks
+
+Android is a trademark of Google LLC. This project is not affiliated with,
+endorsed by, or sponsored by Google.
